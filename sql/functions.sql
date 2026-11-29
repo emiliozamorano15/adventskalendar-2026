@@ -48,9 +48,10 @@ begin
     return json_build_object('ok', false, 'reason', 'wrong');
   end if;
   insert into coop_solves(kid_id, day_id) values (p_kid, p_day) on conflict do nothing;
-  select count(distinct kid_id) into n from coop_solves where day_id = p_day;
+  -- Only real kids count and get paid, so a test run can never trigger a real kid's bonus.
+  select count(distinct s.kid_id) into n from coop_solves s join kids x on x.id = s.kid_id where s.day_id = p_day and not x.is_test;
   if n >= 2 and not exists (select 1 from ledger where reason = 'coop_bonus' and ref = p_day::text) then
-    for k in select distinct kid_id from coop_solves where day_id = p_day loop
+    for k in select distinct s.kid_id from coop_solves s join kids x on x.id = s.kid_id where s.day_id = p_day and not x.is_test loop
       insert into ledger(kid_id, amount, reason, ref) values (k.kid_id, d.coop_bonus, 'coop_bonus', p_day::text);
     end loop;
     return json_build_object('ok', true, 'bonus_paid', true, 'bonus', d.coop_bonus);

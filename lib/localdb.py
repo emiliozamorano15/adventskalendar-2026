@@ -86,7 +86,8 @@ class LocalClient:
             return {"ok": False, "reason": "wrong"}
         if not any(s["kid_id"] == p_kid and s["day_id"] == p_day for s in self.t["coop_solves"]):
             self._add("coop_solves", {"kid_id": p_kid, "day_id": p_day, "solved_at": _now()})
-        solvers = {s["kid_id"] for s in self.t["coop_solves"] if s["day_id"] == p_day}
+        real = {k["id"] for k in self.t["kids"] if not k.get("is_test")}   # test kid never counts, as in the SQL
+        solvers = {s["kid_id"] for s in self.t["coop_solves"] if s["day_id"] == p_day} & real
         paid = any(r["reason"] == "coop_bonus" and r["ref"] == str(p_day) for r in self.t["ledger"])
         if len(solvers) >= 2 and not paid:
             for k in solvers:
@@ -170,6 +171,8 @@ class Query:
         self.cols = cols; return self
     def update(self, payload: dict):
         self.op, self.payload = "update", payload; return self
+    def insert(self, payload: dict):
+        self.op, self.payload = "insert", payload; return self
     def upsert(self, payload: dict):
         self.op, self.payload = "upsert", payload; return self
     def eq(self, col, val):
@@ -204,6 +207,11 @@ class Query:
                     r.update(self.payload)
                 self.db.save(self.name)
                 return _res([dict(r) for r in rows])
+            if self.op == "insert":   # only the admin's test kid uses it
+                row = self.db._add(self.name, {"token": uuid.uuid4().hex, "failed_attempts": 0, "locked_until": None,
+                                               "level": "easy", "is_test": False, "test_today": None, **self.payload})
+                self.db.save(self.name)
+                return _res([dict(row)])
             if self.op == "upsert":   # only admin(id = 1) uses it
                 old = next((r for r in self.db.t[self.name] if r["id"] == self.payload["id"]), None)
                 old.update(self.payload) if old else self.db.t[self.name].append(dict(self.payload))

@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/). The top version is the current one.
 
+## [0.6.0] - 2026-11-29
+
+Already applied to the live Supabase project: `kids.is_test`, `kids.test_today` and the updated `record_coop_solve`.
+
+### Added
+
+- Test mode on the deployed app (Admin > Pruebas): set a test date and PIN, and the test kid "Prueba" appears in the login. Logged in as Prueba, also from a scanned QR code, the app runs on that date, so you can scan, buy and use vouchers before December. "Fin de prueba" deletes Prueba's data and hides it again.
+
+### Changed
+
+- Co-op bonuses count only real kids, so a test run can never pay Isabel or Sebastian.
+
 ## [0.5.0] - 2026-11-29
 
 `record_coop_solve` changed (accents ignored); already applied to Supabase.

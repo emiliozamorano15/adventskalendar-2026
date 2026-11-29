@@ -1,4 +1,5 @@
 import io, zipfile
+from datetime import date
 import pandas as pd
 import streamlit as st
 from lib import auth, economy, qr, ui
@@ -45,8 +46,8 @@ if auth.admin_ok():
             st.query_params.pop("redeem", None)
 
     # on_change="rerun": only the open tab runs its queries.
-    t_open, t_kids, t_days, t_qr, t_settings = st.tabs(["Pendiente", "Niños", "Días", "QR", "Ajustes"], on_change="rerun",
-                                                       key="admin_tab")
+    t_open, t_kids, t_days, t_qr, t_test, t_settings = st.tabs(["Pendiente", "Niños", "Días", "QR", "Pruebas", "Ajustes"],
+                                                               on_change="rerun", key="admin_tab")
 
     if t_open.open:
         with t_open:
@@ -122,6 +123,45 @@ if auth.admin_ok():
                     for d in codes:
                         st.image(qr.png(qr.claim_url(base, d["secret"])),
                                  caption=f"Día {int(d['date'][-2:])} · {d['answer'] or '-'}", width="stretch")
+
+    if t_test.open:
+        with t_test:
+            st.caption("Prueba la app real con el niño de prueba «Prueba»: entra con su nombre y PIN (también desde un "
+                       "código QR escaneado), y para él el calendario va en la fecha de prueba. Isabel y Sebastian siguen "
+                       "con la fecha real, y lo que haga «Prueba» nunca les da monedas. Sus compras sí ocupan stock "
+                       "hasta «Fin de prueba».")
+            test = next(iter(table("kids").select("id,test_today").eq("is_test", True).execute().data), None)
+            active = bool(test and test["test_today"])
+            with st.form("test_mode", border=True):
+                day = st.date_input("Fecha de prueba", format="DD.MM.YYYY",
+                                    value=date.fromisoformat(test["test_today"]) if active else date(date.today().year, 12, 1))
+                pin = st.text_input("PIN de «Prueba» (4 cifras)", type="password", max_chars=4,
+                                    help="Obligatorio la primera vez; déjalo vacío para mantenerlo.")
+                go = st.form_submit_button("Activar prueba" if not active else "Cambiar fecha", type="primary", width="stretch")
+            if go:
+                if (pin or not test) and not auth.valid_kid_pin(pin):
+                    st.error("El PIN debe tener 4 cifras.")
+                else:
+                    if test:
+                        table("kids").update({"test_today": day.isoformat()}).eq("id", test["id"]).execute()
+                        if pin:
+                            auth.set_kid_pin(test["id"], pin)
+                    else:
+                        table("kids").insert({"name": "Prueba", "pin_hash": auth.hash_pin(pin), "is_test": True,
+                                              "test_today": day.isoformat()}).execute()
+                    auth.list_kid_names.clear()   # «Prueba» shows in the login at once
+                    ui.flash("success", f"Prueba activa con fecha {day:%d.%m.}. Si ya estabas dentro como «Prueba», sal y vuelve a entrar.")
+                    st.rerun()
+            if active:
+                st.success(f"Prueba activa: «Prueba» vive el {test['test_today'][8:]}.{test['test_today'][5:7]}.",
+                           icon=":material/science:")
+                if st.button("Fin de prueba", icon=":material/restart_alt:", width="stretch",
+                             help="Borra escaneos, compras y monedas de «Prueba» y lo oculta del inicio."):
+                    economy.debug_reset_kid(test["id"])
+                    table("kids").update({"test_today": None}).eq("id", test["id"]).execute()
+                    auth.list_kid_names.clear()
+                    ui.flash("success", "Prueba terminada: «Prueba» está oculto y sin datos.")
+                    st.rerun()
 
     if t_settings.open:
         with t_settings:
