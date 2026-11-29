@@ -20,7 +20,8 @@ The app is built for a phone. A tab bar at the bottom switches between **Calenda
 6. **Admin** (admin PIN). The link in the voucher email opens Admin on that voucher.
    - *Pendiente*: vouchers the kids want to use, then presents to hand over. "Hecho" or "Entregado" closes one, and "Reembolsar" cancels it and returns the coins. Unused vouchers sit in a collapsed list, and you can close those too.
    - *Niños*: per kid, the balance, a form to add or remove coins with a note, and the purchases.
-   - *Días*: every day with the answer, coins, both riddles and who scanned it.
+   - *Días*: every day with the answer, coins, both riddles, the co-op halves and who scanned it.
+   - *QR*: every day's claim code with its hiding place, and the printable PDF to download.
    - *Ajustes*: reset a kid's PIN (also lifts a lockout), change the admin PIN, download a CSV backup, and see a purchase count per item and kid.
 
 The balance lives in a `ledger` table. Every coin movement (claim, co-op bonus, purchase, refund, adjustment) adds one row, and the balance is the sum of those rows.
@@ -152,7 +153,7 @@ Write the calendar in `content/days.json`. Git ignores the whole `content/` fold
 
 An older version had a `stock_scope` key. Remove it: the seed refuses to run while an item still has one, and `stock` now counts the pieces for all kids together.
 
-**Days:** `date`, `day_type` (`standard`, `split`, `coop`, `finale`), `chapter_text`, `riddle_easy`, `riddle_hard`, `answer`, `coop_half_a`, `coop_half_b`, `base_coins` (default 20; the live calendar pays 50 on 24 December), `coop_bonus` (default 0). The database generates each day's QR `secret`. On co-op days, the first kid in alphabetical order sees `coop_half_a` and the other `coop_half_b`; `answer` is what both must type (case and surrounding spaces don't matter). Once both got it right, each gets `coop_bonus`.
+**Days:** `date`, `day_type` (`standard`, `split`, `coop`, `finale`), `chapter_text`, `riddle_easy`, `riddle_hard`, `answer`, `coop_half_a`, `coop_half_b`, `base_coins` (default 20; the live calendar pays 50 on 24 December), `coop_bonus` (default 0). The database generates each day's QR `secret`. On co-op days, the first kid in alphabetical order sees `coop_half_a` and the other `coop_half_b`; `answer` is what both must type (case, surrounding spaces and accents don't matter). Once both got it right, each gets `coop_bonus`.
 
 Keys you leave out get the column default.
 

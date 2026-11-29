@@ -33,7 +33,7 @@ begin
   return json_build_object('ok', true, 'coins', d.base_coins, 'day_id', d.id);
 end $$;
 
--- Check a co-op answer; once both kids solved it, pay the bonus to both exactly once.
+-- Check a co-op answer (case, outer spaces and accents ignored); once both kids solved it, pay the bonus to both exactly once.
 -- Returns json {ok, reason, bonus_paid, bonus}.
 create or replace function record_coop_solve(p_kid uuid, p_day int, p_answer text, p_today date default null)
 returns json language plpgsql security definer set search_path = public as $$
@@ -42,7 +42,9 @@ begin
   select * into d from days where id = p_day and day_type = 'coop' for update;   -- serialises both kids
   if not found then return json_build_object('ok', false, 'reason', 'invalid'); end if;
   if d.date > today then return json_build_object('ok', false, 'reason', 'future'); end if;
-  if d.answer is null or lower(btrim(p_answer)) is distinct from lower(btrim(d.answer)) then
+  -- Ignore case, outer spaces and accents: a phone keyboard often types "papa" for "papá".
+  if d.answer is null or lower(translate(btrim(p_answer), 'ÁÉÍÓÚÜáéíóúü', 'AEIOUUaeiouu'))
+                         is distinct from lower(translate(btrim(d.answer), 'ÁÉÍÓÚÜáéíóúü', 'AEIOUUaeiouu')) then
     return json_build_object('ok', false, 'reason', 'wrong');
   end if;
   insert into coop_solves(kid_id, day_id) values (p_kid, p_day) on conflict do nothing;

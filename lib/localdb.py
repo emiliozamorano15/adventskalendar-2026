@@ -81,7 +81,8 @@ class LocalClient:
             return {"ok": False, "reason": "invalid"}
         if d["date"] > self._today(p_today):
             return {"ok": False, "reason": "future"}
-        if d["answer"] is None or (p_answer or "").strip().lower() != d["answer"].strip().lower():
+        norm = lambda s: s.strip().translate(str.maketrans("ÁÉÍÓÚÜáéíóúü", "AEIOUUaeiouu")).lower()   # as in the SQL
+        if d["answer"] is None or norm(p_answer or "") != norm(d["answer"]):
             return {"ok": False, "reason": "wrong"}
         if not any(s["kid_id"] == p_kid and s["day_id"] == p_day for s in self.t["coop_solves"]):
             self._add("coop_solves", {"kid_id": p_kid, "day_id": p_day, "solved_at": _now()})
