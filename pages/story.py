@@ -44,6 +44,17 @@ def show_day(day: dict, found: bool, where: str) -> None:
         st.caption("Resuelve la adivinanza, busca el código QR escondido y escanéalo con la cámara.")
 
 st.image("assets/banner.png", width="stretch")   # placeholder: drop your own image in at the same path
+if "kid" not in st.session_state and "kid" not in st.query_params:   # landing page, before the name + PIN form
+    with st.container(border=True):
+        st.markdown("""**🕵️ ¡Bienvenidos, detectives!**
+
+1. Cada día de diciembre se abre una puerta 🎁 con un capítulo de la historia y una adivinanza.
+2. La adivinanza dice dónde está escondido el código QR del día. ¡Búsquenlo en casa!
+3. Escanéalo con la cámara de tu celular: cada código te da monedas 🪙.
+4. En la **Tienda** cambias monedas por premios y vales; en **Mis cosas** usas tus vales.
+5. Algunos días son en equipo 🤝: cada uno tiene media pista y la respuesta se escribe juntos.
+
+Para empezar, elige tu nombre y escribe tu PIN.""")
 kid = auth.current_kid()
 if not kid:   # the parent starts here too
     st.page_link("pages/admin.py", label="Soy papá/mamá", icon=":material/lock:")

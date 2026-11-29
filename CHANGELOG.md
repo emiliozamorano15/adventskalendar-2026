@@ -2,6 +2,20 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/). The top version is the current one.
 
+## [0.5.0] - 2026-11-29
+
+`record_coop_solve` changed (accents ignored); already applied to Supabase.
+
+### Added
+
+- Landing page explains the game to the kids before they pick their name.
+- Admin tab "QR": every claim code with its hiding place, plus the printable PDF (`lib/qr.py`, shared with `scripts/make_qr.py`).
+- Admin "Días" shows the co-op halves.
+
+### Changed
+
+- The two chair days have distinct answers, "silla de papá" (13 Dec) and "silla de mamá" (23 Dec), and half B tells the kids to write «silla de …». Co-op answers now ignore accents, so "papa" counts as "papá".
+
 ## [0.4.0] - 2026-11-22
 
 `kid_state` returns two new fields; already applied to Supabase.

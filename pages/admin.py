@@ -1,7 +1,7 @@
 import io, zipfile
 import pandas as pd
 import streamlit as st
-from lib import auth, economy, ui
+from lib import auth, economy, qr, ui
 from lib.db import table
 from lib.ui import KIND_ICON
 
@@ -45,7 +45,8 @@ if auth.admin_ok():
             st.query_params.pop("redeem", None)
 
     # on_change="rerun": only the open tab runs its queries.
-    t_open, t_kids, t_days, t_settings = st.tabs(["Pendiente", "Niños", "Días", "Ajustes"], on_change="rerun", key="admin_tab")
+    t_open, t_kids, t_days, t_qr, t_settings = st.tabs(["Pendiente", "Niños", "Días", "QR", "Ajustes"], on_change="rerun",
+                                                       key="admin_tab")
 
     if t_open.open:
         with t_open:
@@ -98,13 +99,29 @@ if auth.admin_ok():
     if t_days.open:
         with t_days:
             found = {(c["kid_id"], c["day_id"]) for c in table("claims").select("kid_id,day_id").execute().data}
-            days = (table("days").select("id,date,day_type,riddle_easy,riddle_hard,answer,base_coins")
+            days = (table("days").select("id,date,day_type,riddle_easy,riddle_hard,coop_half_a,coop_half_b,answer,base_coins")
                     .order("date").execute().data)
             st.dataframe([{"Fecha": d["date"][8:10] + "." + d["date"][5:7] + ".", "Tipo": d["day_type"],
                            **{k["name"]: "✅" if (k["id"], d["id"]) in found else "" for k in kids},
                            "Respuesta": d["answer"], "Monedas": d["base_coins"],
-                           "Adivinanza fácil": d["riddle_easy"], "Adivinanza difícil": d["riddle_hard"]} for d in days],
+                           "Adivinanza fácil": d["riddle_easy"], "Adivinanza difícil": d["riddle_hard"],
+                           "Mitad A (coop)": d["coop_half_a"], "Mitad B (coop)": d["coop_half_b"]} for d in days],
                          hide_index=True, width="stretch")
+
+    if t_qr.open:
+        with t_qr:
+            base = st.secrets.get("APP_URL", "")
+            if not qr.valid_base(base):
+                st.warning("Pon la dirección pública de la app en `APP_URL` (secrets): va impresa en cada código.")
+            else:
+                codes = table("days").select("date,secret,answer").order("date").execute().data
+                st.caption("Un código por día. Escóndelo donde dice; cada niño/a lo escanea con su móvil.")
+                st.download_button("Descargar PDF para imprimir", qr.pdf(codes, base), "codigos_qr.pdf", "application/pdf",
+                                   icon=":material/print:", type="primary", width="stretch")
+                with st.grid("auto", min_column_width=140, gap="small"):
+                    for d in codes:
+                        st.image(qr.png(qr.claim_url(base, d["secret"])),
+                                 caption=f"Día {int(d['date'][-2:])} · {d['answer'] or '-'}", width="stretch")
 
     if t_settings.open:
         with t_settings:

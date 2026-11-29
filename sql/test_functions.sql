@@ -47,11 +47,11 @@ begin
   assert claim_day(a, '__nope__')->>'reason' = 'invalid', 'unknown secret refused';
 
   -- record_coop_solve
-  insert into days(date, day_type, chapter_text, secret, answer, coop_bonus) values ('1999-12-02', 'coop', 't', '__test_coop', 'Reno', 5) returning id into coop;
+  insert into days(date, day_type, chapter_text, secret, answer, coop_bonus) values ('1999-12-02', 'coop', 't', '__test_coop', 'Renó', 5) returning id into coop;
   assert record_coop_solve(a, coop, 'zorro')->>'reason' = 'wrong', 'wrong answer refused';
   assert record_coop_solve(a, coop, null)->>'reason' = 'wrong', 'null answer refused';
   assert record_coop_solve(a, std, 'Reno')->>'reason' = 'invalid', 'non-coop day refused';
-  assert not (record_coop_solve(a, coop, '  reno ')->>'bonus_paid')::bool, 'first solver waits';
+  assert not (record_coop_solve(a, coop, '  reno ')->>'bonus_paid')::bool, 'first solver waits (accents ignored)';
   assert (record_coop_solve(b, coop, 'RENO')->>'bonus_paid')::bool, 'second solver triggers bonus';
   assert not (record_coop_solve(b, coop, 'Reno')->>'bonus_paid')::bool, 'bonus paid once';
   assert (select count(*) from ledger where reason = 'coop_bonus' and ref = coop::text) = 2, 'one bonus row per kid';
