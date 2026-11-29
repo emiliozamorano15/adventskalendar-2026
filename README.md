@@ -22,6 +22,7 @@ The app is built for a phone. A tab bar at the bottom switches between **Calenda
    - *Niños*: per kid, the balance, a form to add or remove coins with a note, and the purchases.
    - *Días*: every day with the answer, coins, both riddles, the co-op halves and who scanned it.
    - *QR*: every day's claim code with its hiding place, and the printable PDF to download.
+   - *Pruebas*: test the deployed app yourself. Pick a date and a PIN, and the test kid "Prueba" appears in the login. Log in as Prueba, also by scanning a printed code, and the calendar, claims and co-op days run on that date. Isabel and Sebastian keep the real date, and Prueba's co-op answers never pay them. "Fin de prueba" deletes Prueba's scans, purchases and coins and hides it again. Until then, Prueba's purchases take stock.
    - *Ajustes*: reset a kid's PIN (also lifts a lockout), change the admin PIN, download a CSV backup, and see a purchase count per item and kid.
 
 The balance lives in a `ledger` table. Every coin movement (claim, co-op bonus, purchase, refund, adjustment) adds one row, and the balance is the sum of those rows.

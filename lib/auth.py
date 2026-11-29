@@ -30,7 +30,9 @@ def kid_by_token(token: str):
 
 @st.cache_data(ttl=600, show_spinner=False)
 def list_kid_names() -> list[str]:
-    return [r["name"] for r in table("kids").select("name").order("name").execute().data]
+    """Real kids, plus the test kid only while Admin > Pruebas has a test date set."""
+    rows = table("kids").select("name,is_test,test_today").order("name").execute().data
+    return [r["name"] for r in rows if not r["is_test"] or r["test_today"]]
 
 def log_in(kid: dict) -> None:
     """Session login with PIN confirmed (PIN form, or the debug panel's kid switch)."""

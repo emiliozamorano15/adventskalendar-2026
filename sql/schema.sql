@@ -9,7 +9,9 @@ create table if not exists kids (
   failed_attempts int not null default 0,
   locked_until timestamptz,
   level text not null default 'easy' check (level in ('easy',
- 'hard'))
+ 'hard')),
+  is_test boolean not null default false,   -- the admin's test kid "Prueba"
+  test_today date                           -- test kid only: simulated "today"; null hides it from the login
 );
 
 create table if not exists days (
@@ -98,6 +100,8 @@ alter table admin enable row level security;
 -- Upgrades for databases created from an older version of this file. Safe to re-run.
 alter table kids add column if not exists level text not null default 'easy'
   check (level in ('easy','hard'));
+alter table kids add column if not exists is_test boolean not null default false;
+alter table kids add column if not exists test_today date;
 alter table shop_items add column if not exists active boolean not null default true;
 update shop_items set per_kid_limit = 1 where per_kid_limit is null;
 alter table shop_items alter column per_kid_limit set default 1, alter column per_kid_limit set not null;

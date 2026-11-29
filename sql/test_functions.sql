@@ -3,7 +3,7 @@
 begin;
 do $$
 declare
-  a uuid; b uuid; s1 int; s2 int; pricey int; off int; coop int; std int; fut int; pid uuid;
+  a uuid; b uuid; t uuid; coop2 int; s1 int; s2 int; pricey int; off int; coop int; std int; fut int; pid uuid;
   bal_a int;
 begin
   insert into kids(name, pin_hash) values ('__test_a', 'x') returning id into a;
@@ -55,6 +55,12 @@ begin
   assert (record_coop_solve(b, coop, 'RENO')->>'bonus_paid')::bool, 'second solver triggers bonus';
   assert not (record_coop_solve(b, coop, 'Reno')->>'bonus_paid')::bool, 'bonus paid once';
   assert (select count(*) from ledger where reason = 'coop_bonus' and ref = coop::text) = 2, 'one bonus row per kid';
+  -- the test kid never counts towards a co-op bonus
+  insert into kids(name, pin_hash, is_test) values ('__test_t', 'x', true) returning id into t;
+  insert into days(date, day_type, chapter_text, secret, answer, coop_bonus) values ('1999-12-03', 'coop', 't', '__test_coop2', 'pino', 5) returning id into coop2;
+  assert not (record_coop_solve(t, coop2, 'pino')->>'bonus_paid')::bool, 'test kid alone: no bonus';
+  assert not (record_coop_solve(a, coop2, 'pino')->>'bonus_paid')::bool, 'test kid + one real kid: no bonus';
+  assert not exists (select 1 from ledger where reason = 'coop_bonus' and ref = coop2::text), 'nobody paid';
 
   -- p_today (debug mode) moves "today" for claims and co-op answers
   assert (claim_day(b, '__test_fut', '2999-12-01')->>'ok')::bool, 'p_today unlocks a future day';
