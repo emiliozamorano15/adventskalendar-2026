@@ -74,12 +74,12 @@ if kid and auth.pin_confirmed(kid):
     with ThreadPoolExecutor(8) as pool:
         pictures = dict(zip(items, pool.map(lambda it: it.get("image_url") and card_image(it["image_url"]), items.values())))
 
-    # Two cards per row on a phone, more on a wide screen; row_height makes every card the same size.
-    with st.grid("auto", min_column_width=150, gap="small", row_height=400):
+    # Fixed-size cards in a wrapping row: two per row on a phone, more on a wide screen, every card the same size.
+    with st.container(horizontal=True, horizontal_alignment="center", gap="small"):
         for it in items.values():
             in_cart = cart[it["id"]]
             can_add = min(it["remaining"], it["per_kid_limit"] - it["mine"]) - in_cart > 0
-            with st.container(border=True, height="stretch", horizontal_alignment="center"):
+            with st.container(border=True, width=160, height=400, horizontal_alignment="center"):
                 if picture := pictures[it["id"]]:
                     st.image(picture, width="stretch")
                 else:

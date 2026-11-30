@@ -119,10 +119,10 @@ if auth.admin_ok():
                 st.caption("Un código por día. Escóndelo donde dice; cada niño/a lo escanea con su móvil.")
                 st.download_button("Descargar PDF para imprimir", qr.pdf(codes, base), "codigos_qr.pdf", "application/pdf",
                                    icon=":material/print:", type="primary", width="stretch")
-                with st.grid("auto", min_column_width=140, gap="small"):
+                with st.container(horizontal=True, gap="small"):
                     for d in codes:
                         st.image(qr.png(qr.claim_url(base, d["secret"])),
-                                 caption=f"Día {int(d['date'][-2:])} · {d['answer'] or '-'}", width="stretch")
+                                 caption=f"Día {int(d['date'][-2:])} · {d['answer'] or '-'}", width=150)
 
     if t_test.open:
         with t_test:

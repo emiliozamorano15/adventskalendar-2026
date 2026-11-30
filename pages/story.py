@@ -1,4 +1,6 @@
+import io
 import streamlit as st
+from PIL import Image
 from lib import auth, economy, ui
 from lib.clock import today_berlin
 
@@ -43,7 +45,17 @@ def show_day(day: dict, found: bool, where: str) -> None:
     else:
         st.caption("Resuelve la adivinanza, busca el código QR escondido y escanéalo con la cámara.")
 
-st.image("assets/banner.png", width="stretch")   # placeholder: drop your own image in at the same path
+@st.cache_resource
+def portrait() -> bytes:
+    """The 7 MB, 2400 px original is too heavy for a phone: shrink it once per server to a ~240 KB JPEG.
+    Encoded here because st.image's own JPEG output is four times that size."""
+    img = Image.open("assets/family-portrait.png").convert("RGB")
+    img.thumbnail((1200, 1200))
+    buf = io.BytesIO()
+    img.save(buf, "JPEG", quality=80)
+    return buf.getvalue()
+
+st.image(portrait(), width="stretch")
 if "kid" not in st.session_state and "kid" not in st.query_params:   # landing page, before the name + PIN form
     with st.container(border=True):
         st.markdown("""**🕵️ ¡Bienvenidos, detectives!**
@@ -51,7 +63,7 @@ if "kid" not in st.session_state and "kid" not in st.query_params:   # landing p
 1. Cada día de diciembre se abre una puerta 🎁 con un capítulo de la historia y una adivinanza.
 2. La adivinanza dice dónde está escondido el código QR del día. ¡Búsquenlo en casa!
 3. Escanéalo con la cámara de tu celular: cada código te da monedas 🪙.
-4. En la **Tienda** cambias monedas por premios y vales; en **Mis cosas** usas tus vales.
+4. En la **Tienda** cambias monedas por premios y vouchers; en **Mis cosas** usas tus vouchers.
 5. Algunos días son en equipo 🤝: cada uno tiene media pista y la respuesta se escribe juntos.
 
 Para empezar, elige tu nombre y escribe tu PIN.""")
@@ -77,13 +89,14 @@ if kid:
     if days:
         st.subheader("Todas las puertas", anchor=False)
         st.caption("🎁 abierta · ✅ código encontrado · 🔒 todavía cerrada")
-        # st.grid reflows to fewer columns on a narrow phone; st.columns would stack all 24 doors.
-        with st.grid(6, min_column_width=64, gap="small"):
+        # Fixed-width doors in a wrapping row: 4 per row on a phone, more on a wide screen; st.columns would stack
+        # all 24. Not st.grid: Streamlit 1.67 breaks Safari before 17 (see requirements.txt).
+        with st.container(horizontal=True, horizontal_alignment="center", gap="small"):
             for n in range(1, 25):
                 day = days.get(n)
                 icon = "🔒" if not day else "✅" if day["id"] in found else "🎁"
                 is_today = today.month == 12 and today.day == n
-                if st.button(str(n), key=f"day{n}", icon=icon, disabled=not day, width="stretch",
+                if st.button(str(n), key=f"day{n}", icon=icon, disabled=not day, width=72,
                              type="primary" if is_today else "secondary"):
                     st.dialog(f"Día {n}", width="large")(show_day)(day, day["id"] in found, "door")
     ui.nav_bar()

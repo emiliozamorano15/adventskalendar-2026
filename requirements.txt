@@ -1,4 +1,5 @@
-streamlit>=1.67
+streamlit==1.66.0   # 1.67 crashes Safari < 17 (RegExp "v" flag); see README
 supabase>=2.34
 segno>=1.6
 pandas>=2.0
+pillow>=10
