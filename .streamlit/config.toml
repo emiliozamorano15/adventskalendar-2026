@@ -7,11 +7,26 @@ secondaryBackgroundColor = "#E6F0E8" # pale fir green: cards, inputs
 textColor = "#1F3B2C"                # dark fir green
 borderColor = "#D9D2BF"
 greenColor = "#2E7D4F"
-# Rounded, kid-friendly type from Google Fonts. Falls back to the system font while loading.
-font = "Nunito:https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap"
-headingFont = "Fredoka:https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&display=swap"
+# Rounded, kid-friendly type, served by the app from static/fonts (needs enableStaticServing below).
+# Not from Google Fonts: with them, one iPhone showed "?" instead of the page title.
+# Both are variable fonts (latin subset, SIL OFL), so one file covers the whole weight range.
+font = "Nunito, sans-serif"
+headingFont = "Fredoka, sans-serif"
 baseRadius = "large"
 paddingTop = "1rem"                  # less empty space under the nav on a phone
+
+[[theme.fontFaces]]
+family = "Nunito"
+url = "app/static/fonts/Nunito-latin.woff2"
+weight = "200 1000"
+
+[[theme.fontFaces]]
+family = "Fredoka"
+url = "app/static/fonts/Fredoka-latin.woff2"
+weight = "300 700"
+
+[server]
+enableStaticServing = true          # serves static/ at app/static/ (the fonts)
 
 [client]
 toolbarMode = "minimal"              # hides the developer menu from the kids

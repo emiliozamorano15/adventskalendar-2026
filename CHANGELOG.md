@@ -2,6 +2,25 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/). The top version is the current one.
 
+## [0.7.0] - 2026-11-30
+
+No SQL changes.
+
+### Changed
+
+- The calendar shows the family portrait instead of the placeholder banner. The app shrinks the 7 MB `assets/family-portrait.png` once to a ~240 KB JPEG, so it loads fast on a phone.
+- Nunito and Fredoka are served by the app (`static/fonts/`, `server.enableStaticServing = true`) instead of Google Fonts. On one iPhone the page title showed "?" with the Google-hosted fonts.
+- The landing instructions say "vouchers" instead of "vales".
+- Calendar doors, shop cards and admin QR codes sit in wrapping rows of fixed-width items instead of `st.grid`: 4 doors and 2 cards per row on a phone.
+
+### Fixed
+
+- The app loads again on iOS 16 Safari, where it showed only a spinner. Streamlit 1.67 and later build a regex with the `v` flag while the page loads, and Safari before 17 rejects it. Streamlit is pinned to 1.66.0, which lacks `st.grid`, hence the layout change above.
+
+### Removed
+
+- `assets/banner.png` (placeholder).
+
 ## [0.6.0] - 2026-11-29
 
 Already applied to the live Supabase project: `kids.is_test`, `kids.test_today` and the updated `record_coop_solve`.

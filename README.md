@@ -9,7 +9,7 @@ The UI is in Spanish. Dates follow the Europe/Berlin timezone.
 The app is built for a phone. A tab bar at the bottom switches between **Calendario**, **Tienda** and **Mis cosas**, and every page shows the kid's name and coin balance at the top.
 
 1. The kid opens their personal link (`?kid=<token>`) or taps their name and enters a 4-digit PIN. Five wrong PINs lock the account for 10 minutes.
-2. **Calendario** shows today's chapter and riddle right under the banner, so opening the app is enough. Below it, 24 doors: 🔒 until their date, then 🎁, and ✅ once the kid has scanned that day's code. A door opens that day's chapter. The app never fetches future days from the database.
+2. **Calendario** shows today's chapter and riddle right under the family portrait, so opening the app is enough. Below it, 24 doors: 🔒 until their date, then 🎁, and ✅ once the kid has scanned that day's code. A door opens that day's chapter. The app never fetches future days from the database.
 3. The kid solves the riddle, finds the printed QR and scans it. The QR opens `?claim=<secret>`, asks the kid to log in if needed, and the `claim_day` database function books the coins once per kid per day. The app then shows the calendar with the reward and the door turned ✅. A second scan of the same code earns nothing, a code scanned before its date earns nothing, and a past day's code still counts.
 4. **Tienda** and **Mis cosas** ask for the kid's PIN once per session, even after a personal-link login, so a sibling holding the link can't spend someone else's coins. A PIN login skips that prompt.
    - The shop grid shows each item with its price and the pieces left. "Añadir" puts it in the cart, and a bar at the bottom shows the cart total. "Comprar" sends the whole cart to `buy_cart`, which checks balance, stock and limits in one transaction and buys all of it or nothing.
@@ -180,18 +180,19 @@ Each code in the PDF shows the day and where to hide it; cut along the grey line
 
 On Streamlit Community Cloud, point the app at repo `emiliozamorano15/adventskalendar-2026`, branch `main`, main file `app.py`, and paste the contents of `secrets.toml` into the Secrets box. Cloud installs dependencies from `requirements.txt`.
 
-Pick Python 3.12 or newer in the Cloud app settings. The app needs Streamlit 1.67 or newer (`st.grid`, `st.bottom`, tabs with `on_change`).
+Pick Python 3.12 or newer in the Cloud app settings. The app pins Streamlit 1.66.0: 1.67 and later break Safari before 17 (iOS 16), where the page never loads. 1.66 has `st.bottom`, horizontal containers and tabs with `on_change`, which the app needs.
 
 Work happens on `dev`. To release, merge `dev` into `main`, and Cloud redeploys. If the merge brings SQL changes, run `sql/schema.sql` and `sql/functions.sql` in Supabase first.
 
-The look comes from `.streamlit/config.toml`: Christmas red and fir green, Nunito and Fredoka from Google Fonts, rounded corners, and the developer menu hidden. Replace `assets/banner.png` with your own banner; any wide image works.
+The look comes from `.streamlit/config.toml`: Christmas red and fir green, Nunito and Fredoka served by the app from `static/fonts/` (latin subset of the Google Fonts variable files, SIL Open Font License; `server.enableStaticServing` must stay on), rounded corners, and the developer menu hidden. The calendar header image is `assets/family-portrait.png`. The page shrinks it to 1200 px once per server and sends it as JPEG, because the 7 MB original is too heavy for a phone.
 
 ## Project layout
 
 ```
 app.py                  router (hidden nav); ?claim opens the claim page, ?redeem opens Admin; debug panel
-assets/banner.png       calendar banner (placeholder, replace it)
+assets/family-portrait.png  calendar header image (shrunk to a 1200 px JPEG at runtime)
 .streamlit/config.toml  theme: colors, fonts, radius, padding
+static/fonts/           Nunito and Fredoka woff2 files, served at app/static/fonts/
 lib/auth.py             kid login (link token or name + PIN with lockout), PIN gate, PIN change and reset, admin PIN
 lib/db.py               cached Supabase client, table() and rpc() helpers
 lib/economy.py          kid_state, ledger, claim/cart/coins/voucher calls, cached unlocked days
